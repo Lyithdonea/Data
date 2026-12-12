@@ -1,39 +1,5 @@
 Merging plugins...
-Copying object to master: STAT az_Flora_TreePineHill05
-Copying object to master: STAT az_Flora_TreePineHill04
-Copying object to master: STAT az_Flora_TreePineHill02
-Copying object to master: STAT az_Flora_TreePineHill03
-Copying object to master: STAT az_Flora_TreePineHill01
-Merging exterior to master: (93, -78)
-Merging exterior to master: (86, -74)
-Merging exterior to master: (85, -75)
-Merging exterior to master: (92, -76)
-Merging exterior to master: (93, -76)
-Merging exterior to master: (95, -78)
-Merging exterior to master: (94, -79)
-Merging exterior to master: (89, -75)
-Merging exterior to master: (86, -71)
-Merging exterior to master: (94, -77)
-Merging exterior to master: (89, -73)
-Merging exterior to master: (94, -75)
-Merging exterior to master: (86, -75)
-Merging exterior to master: (87, -71)
-Merging exterior to master: (86, -73)
-Merging exterior to master: (85, -72)
-Merging exterior to master: (93, -79)
-Merging exterior to master: (91, -74)
-Merging exterior to master: (92, -77)
-Merging exterior to master: (85, -76)
-Merging exterior to master: (93, -75)
-Merging exterior to master: (95, -79)
-Merging exterior to master: (91, -78)
-Merging exterior to master: (89, -74)
-Merging exterior to master: (85, -73)
-Merging exterior to master: (86, -72)
-Merging exterior to master: (94, -78)
-Merging exterior to master: (94, -76)
-Merging exterior to master: (85, -77)
-Merging exterior to master: (93, -77)
-Merging interior to master: AZ_Flora
+Merging object to master: CREA az_crea_tiger_cub
+Merging object to master: CREA az_crea_tiger
 Saving results...
 Finished!
