@@ -1,27 +1,4 @@
 Merging plugins...
-Remapping texture index: (5 -> 121) az_tx_ai_grass_00
-Remapping texture index: (9 -> 139) az_tx_sand_01
-Remapping texture index: (3 -> 115) az_tx_ai_cobblestone
-Remapping texture index: (7 -> 137) az_tx_coast_rock_02
-Remapping texture index: (1 -> 103) az_tx_ai_dirt_road
-Remapping texture index: (8 -> 138) az_tx_coast_rock_01
-Remapping texture index: (6 -> 131) az_tx_clay_rainbow
-Remapping texture index: (0 -> 93) az_tx_rock
-Remapping texture index: (2 -> 112) az_tx_ti_undergrowth
-Remapping texture index: (4 -> 117) az_tx_ai_grass_01
-Merging object to master: LTEX az_tx_ai_grass_00
-Merging object to master: LTEX az_tx_sand_01
-Merging object to master: LTEX az_tx_ai_cobblestone
-Merging object to master: LTEX az_tx_coast_rock_02
-Merging object to master: LTEX az_tx_ai_dirt_road
-Merging object to master: LTEX az_tx_coast_rock_01
-Merging object to master: LTEX az_tx_clay_rainbow
-Merging object to master: LTEX az_tx_rock
-Merging object to master: LTEX az_tx_ti_undergrowth
-Merging object to master: LTEX az_tx_ai_grass_01
-Merging exterior to master: (91, -75)
-Merging exterior to master: (92, -75)
-Merging exterior to master: (91, -76)
-Merging exterior to master: (92, -76)
+Merging object to master: SCPT AZ_scr_windchime_swing
 Saving results...
 Finished!
