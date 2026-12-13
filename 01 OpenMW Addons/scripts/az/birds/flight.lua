@@ -169,7 +169,7 @@ function M.validate(c)
         check(s.habitat=="shore" or s.habitat=="inland" or s.habitat=="any",k..".habitat")
         check(type(s.records)=="table" and #s.records>0,k..".records")
         for _,id in ipairs(s.records) do
-            check(type(id)=="string" and id:match("^az_ab_[a-z0-9_]+$"),k..".records (use dedicated az_ab_ records)")
+            check(type(id)=="string" and id:match("^az_amb_[a-z0-9_]+$"),k..".records (use dedicated az_amb_ records)")
         end
         if s.clearance then bounded(s.clearance,24,3000,k..".clearance") end
         if s.treeRadius then

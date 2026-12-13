@@ -23,9 +23,9 @@ function M.anchorKind(config,id,light)
 end
 function M.wingId(recordId)
     if type(recordId)~="string" then return nil end
-    local variety=recordId:lower():match("^az_ai_butterfly(0[1-6])$")
+    local variety=recordId:lower():match("^az_amb_butterfly(0[1-6])$")
     if variety then return "t_ingcrea_butterflywingcyr_"..variety end
-    variety=recordId:lower():match("^az_ai_moth(0[1-6])$")
+    variety=recordId:lower():match("^az_amb_moth(0[1-6])$")
     if variety=="01" then return "t_ingcrea_moonmothwing_01" end
     if variety then return "t_ingcrea_mothwingcyr_"..variety end
 end
@@ -83,7 +83,7 @@ local function validate(c)
         bound(s.yawOffset,-tau,tau,name..".yawOffset")
         assert(type(s.records)=="table" and #s.records>0,"Lyithdonea Insects: no "..name.." records")
         for _,id in ipairs(s.records) do
-            assert(type(id)=="string" and id:match("^az_ai_[a-z0-9_]+$"),"Lyithdonea Insects: use reserved az_ai_ records")
+            assert(type(id)=="string" and id:match("^az_amb_[a-z0-9_]+$"),"Lyithdonea Insects: use reserved az_amb_ records")
         end
         for _,h in ipairs(s.hours or {}) do
             bound(h[1],0,24,name..".hours");bound(h[2],0,24,name..".hours")

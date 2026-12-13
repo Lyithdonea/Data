@@ -36,7 +36,10 @@ end
 local removals, activations, cells, sampleCell, previousSpace = {},{},{},nil,nil
 local treeCache={}
 local corpses=corpseMotion.new(api)
-local function isBird(id) return id and id:match("^az_ab_")~=nil end
+local function isBird(id)
+    return type(id)=="string" and id:lower():match("^az_amb_")~=nil
+        and insectMotion.wingId(id)==nil
+end
 local function log(s) print("[Lyithdonea Birds] "..s) end
 api.log=log
 local function warn(key,s)
@@ -190,7 +193,7 @@ function api.insectAnchors(p,c,kind)
     return out
 end
 local function managed(id)
-    return id and (id:match("^az_ab_") or id:match("^az_ai_"))
+    return type(id)=="string" and id:lower():match("^az_amb_")~=nil
 end
 
 function api.matchesInsect(handle,ref) return handle.id==ref.id end

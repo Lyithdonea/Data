@@ -10,7 +10,10 @@ local active, playerCellX, playerCellY, frames = {},nil,nil,0
 local simulationDelta
 local treeCache={}
 local corpses=corpseMotion.new(api)
-local function isBird(id) return id and id:lower():match("^az_ab_")~=nil end
+local function isBird(id)
+    return type(id)=="string" and id:lower():match("^az_amb_")~=nil
+        and insectMotion.wingId(id)==nil
+end
 local function log(s) mwse.log("[Lyithdonea Birds] %s",s) end
 api.log = log
 local function warn(key,s)

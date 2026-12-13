@@ -3,7 +3,7 @@ local core = require("openmw.core")
 local util = require("openmw.util")
 local combat = require("openmw.interfaces").Combat
 local config = require("scripts.az.birds.feather_hits.config")
-local bird = config.birds[self.recordId]
+local bird = config.birds[self.recordId:lower()]
 
 if combat and bird and config.colors[bird.featherColor] then
     combat.addOnHitHandler(function(hit)

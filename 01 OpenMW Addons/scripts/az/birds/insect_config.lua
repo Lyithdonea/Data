@@ -27,8 +27,8 @@ return {
     butterfly = {
         key = "butterfly", enabled = true, maxPerCell = 6, maxPerAnchor = 2,
         hours = {{6,20}},
-        records = {"az_ai_butterfly01","az_ai_butterfly02","az_ai_butterfly03",
-            "az_ai_butterfly04","az_ai_butterfly05","az_ai_butterfly06"},
+        records = {"az_amb_butterfly01","az_amb_butterfly02","az_amb_butterfly03",
+            "az_amb_butterfly04","az_amb_butterfly05","az_amb_butterfly06"},
         radius = {30,135}, height = {65,155}, clearance = 35,
         scale = {0.86,1.14}, targetSeconds = {0.45,1.3}, speed = {40,112}, turnRate = 8,
         yawOffset = 0,
@@ -36,8 +36,8 @@ return {
     moth = {
         key = "moth", enabled = true, maxPerCell = 5, maxPerAnchor = 3,
         hours = {{20,6}}, -- wraps over midnight
-        records = {"az_ai_moth01","az_ai_moth02","az_ai_moth03",
-            "az_ai_moth04","az_ai_moth05","az_ai_moth06"},
+        records = {"az_amb_moth01","az_amb_moth02","az_amb_moth03",
+            "az_amb_moth04","az_amb_moth05","az_amb_moth06"},
         radius = {42,115}, height = {18,90}, clearance = 35,
         scale = {0.85,1.12}, targetSeconds = {0.65,2.1}, speed = {55,145}, turnRate = 9,
         yawOffset = 0,

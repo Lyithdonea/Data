@@ -130,7 +130,7 @@ return {
     species = {
         {
             key = "seagull", enabled = true, weight = 1, maxFlocks = 2,
-            records = { "az_ab_seagull" },
+            records = { "az_amb_seagull" },
             habitat = "shore", coastRadius = 2050, coastInnerFraction = 0.48,
             groundAltitude = { 0, 560 }, -- dry land height above sea level
             hours = { { 5.5, 20.75 } },
@@ -146,7 +146,7 @@ return {
         },
         {
             key = "kolibri", enabled = true, weight = 1, maxFlocks = 2,
-            records = { "az_ab_kolibri01", "az_ab_kolibri02", "az_ab_kolibri03" },
+            records = { "az_amb_kolibri01", "az_amb_kolibri02", "az_amb_kolibri03" },
             habitat = "inland", coastRadius = 950, coastInnerFraction = 0.42,
             minCoastLandSamples = 5, -- of 16; center must also be dry
             groundAltitude = { 12, 5000 },
@@ -161,7 +161,7 @@ return {
         },
         {
             key = "goldfinch", enabled = true, weight = 0.85, maxFlocks = 2,
-            records = { "az_ab_goldfinch01", "az_ab_goldfinch02" },
+            records = { "az_amb_goldfinch01", "az_amb_goldfinch02" },
             habitat = "inland", coastRadius = 850, coastInnerFraction = 0.42,
             minCoastLandSamples = 5, -- of 16; center must also be dry
             groundAltitude = { 18, 3700 }, hours = { { 6, 19.5 } },
@@ -175,7 +175,7 @@ return {
         },
         {
             key = "sparrow", enabled = true, weight = 0.95, maxFlocks = 2,
-            records = { "az_ab_sparrow01", "az_ab_sparrow02" },
+            records = { "az_amb_sparrow01", "az_amb_sparrow02" },
             habitat = "any", coastRadius = 1200, coastInnerFraction = 0.48,
             groundAltitude = { 0, 2800 }, hours = { { 5.75, 20 } },
             soloChance = 0.48, groupSize = { 2, 4 },
@@ -188,7 +188,7 @@ return {
         },
         {
             key = "parrot", enabled = true, weight = 0.9, maxFlocks = 2,
-            records = { "az_ab_parrot" },
+            records = { "az_amb_parrot" },
             habitat = "inland", coastRadius = 800, coastInnerFraction = 0.42,
             minCoastLandSamples = 3, -- of 16; center must also be dry
             groundAltitude = { 24, 4400 }, hours = { { 6, 19.5 } },
@@ -203,7 +203,7 @@ return {
         },
         {
             key = "tukan", enabled = true, weight = 0.8, maxFlocks = 2,
-            records = { "az_ab_tukan" },
+            records = { "az_amb_tukan" },
             habitat = "inland", coastRadius = 750, coastInnerFraction = 0.42,
             minCoastLandSamples = 3, -- of 16; center must also be dry
             groundAltitude = { 32, 3800 }, hours = { { 6, 19.5 } },
