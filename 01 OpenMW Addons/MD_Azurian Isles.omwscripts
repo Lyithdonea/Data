@@ -1,0 +1,6 @@
+GLOBAL: scripts/az/birds/global.lua
+PLAYER: scripts/az/birds/spawn_camera.lua
+GLOBAL: scripts/az/birds/feather_hits/global.lua
+CUSTOM: scripts/az/birds/feather_hits/actor.lua
+GLOBAL: scripts/az/birds/landing/global.lua
+CUSTOM: scripts/az/birds/landing/land.lua
