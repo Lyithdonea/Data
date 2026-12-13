@@ -1,7 +1,7 @@
 -- Regular creatures only; the ambient flock controller owns the ambient IDs.
 local Actor = require("openmw.types").Actor
 local util = require("openmw.util")
-local path = "scripts/az/birds/landing/land.lua"
+local path = "scripts/az/ambientanimals/landing/land.lua"
 local function regularBird(actor)
     return actor.recordId == "az_crea_tukan" or actor.recordId == "az_crea_parrot"
 end
