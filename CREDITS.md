@@ -42,7 +42,7 @@
 * Adul
 * Alex Albinyana - Makarrin model
 * [Alexander Zhelanov](http://opengameart.org/users/alexandr-zhelanov) - Music
-* AnimalMesh 3D - Parrot & Tukan
+* AnimalMesh 3D - Parrot, Tukan, Hermit crab, and Fiddler crab
 * AnOldFriend - rope texture
 * Aranarkus - Nature of the Et’Ada text
 * Archeopterix
