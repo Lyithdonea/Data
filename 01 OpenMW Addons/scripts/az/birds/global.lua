@@ -9,6 +9,9 @@ local motion = require("scripts.az.birds.flight")
 local insectMotion = require("scripts.az.birds.insects")
 local corpseMotion = require("scripts.az.birds.corpses")
 local insectConfig = require("scripts.az.birds.insect_config")
+local crabMotion=require("scripts.az.birds.crabs")
+local crabConfig=require("scripts.az.birds.crab_config")
+local crabSand=require("scripts.az.birds.crab_sand")
 local api, missing, reported = {}, {}, {}
 local cameraView
 local usedBirth=false
@@ -38,7 +41,7 @@ local treeCache={}
 local corpses=corpseMotion.new(api)
 local function isBird(id)
     return type(id)=="string" and id:lower():match("^az_amb_")~=nil
-        and insectMotion.wingId(id)==nil
+        and insectMotion.wingId(id)==nil and not crabMotion.is(id)
 end
 local function log(s) print("[Lyithdonea Birds] "..s) end
 api.log=log
@@ -158,6 +161,7 @@ function api.placeCorpse(ref,z)
 end
 function api.remove(ref)
     if not ref or not ref:isValid() then return end
+    if crabMotion.is(ref.recordId) and api.dead(ref) then return end
     if isBird(ref.recordId) and api.dead(ref) then api.releaseCorpse(ref); return end
     removals[#removals+1]={ref=ref,tries=0}
 end
@@ -197,8 +201,51 @@ local function managed(id)
 end
 
 function api.matchesInsect(handle,ref) return handle.id==ref.id end
+local sandTextures={
+    ["tx_sand_01"]=true,["tx_sand_02"]=true,["az/az_land_sand_01"]=true,
+}
+function api.crabSand(p,x,y)
+    if not core.land.getTextureAt then return false end
+    local t=core.land.getTextureAt(util.vector3(x,y,0),p.cell)
+    return type(t)=="string" and sandTextures[t:lower():gsub("\\","/"):gsub("^textures/",""):gsub("%.%w+$","")]==true
+end
+function api.crabSpawn(p,x,y,z,yaw)
+    usedBirth=true
+    local ref
+    local ok,err=pcall(function()
+        ref=world.createObject(crabMotion.id)
+        -- The CREA owns the half-scale multiplier; don't scale it twice.
+        ref:teleport(p.cell,util.vector3(x,y,z+2),{rotation=transform.rotateZ(yaw),onGround=false})
+        ref:addScript("scripts/az/birds/crab_actor.lua")
+    end)
+    if not ok then
+        if ref then api.remove(ref) end
+        warn("crabSpawn","Could not create Nipper: "..tostring(err))
+        return nil
+    end
+    return ref
+end
+function api.crabPosition(ref)
+    if ref and ref:isValid() and ref.enabled and not api.dead(ref) then return ref.position end
+end
+function api.crabTravel(ref,x,y,z)
+    if not api.crabPosition(ref) then return false end
+    ref:sendEvent("AZNipperWalk",util.vector3(x,y,z))
+    return true
+end
+function api.crabStop(ref)
+    if api.crabPosition(ref) then ref:sendEvent("AZNipperStop") end
+end
+function api.crabRestore(p,ref,at)
+    if api.crabPosition(ref) then
+        ref:teleport(p.cell,util.vector3(at.x,at.y,at.z),{onGround=false})
+    end
+end
+function api.crabKeepCorpse(_) end -- native death and corpse inventory; no bird fall processing
+
 local controller=motion.new(api,config)
 local insects=insectMotion.new(api,insectConfig,config.seaLevel,motion.hourAllowed)
+local nippers=crabMotion.new(api,crabConfig,crabSand,config.seaLevel)
 local function harvestMessage(name,count)
     -- Same game settings as native Graphic Herbalism (including translations).
     local singular=count==1
@@ -213,6 +260,26 @@ local function harvestMessage(name,count)
     return string.format(fallback,unpack(args))
 end
 interfaces.Activation.addHandlerForType(types.Creature,function(ref,actor)
+    if crabMotion.is(ref.recordId) then
+        if api.dead(ref) then return end -- dead Nippers use normal corpse looting
+        if actor~=world.players[1] or not ref.enabled or not nippers.contains(ref) then return false end
+        local ok,err=pcall(function()
+            local inv=types.Actor.inventory(ref)
+            inv:resolve()
+            local stack=inv:find(crabMotion.meat)
+            if not stack then error("Nipper inventory has no crab meat") end
+            stack:moveInto(types.Actor.inventory(actor))
+        end)
+        if ok then
+            nippers.take(ref)
+            ref.enabled=false
+            api.remove(ref)
+            pcall(core.sound.playSound3d,crabMotion.pickup,actor)
+            local item=types.Ingredient.records[crabMotion.meat]
+            actor:sendEvent("ShowMessage",{message=harvestMessage(item and item.name or "Crab Meat",1)})
+        else warn("crabHarvest","Could not harvest Nipper: "..tostring(err)) end
+        return false
+    end
     local wing=insectMotion.wingId(ref.recordId)
     if not wing then return end
     if actor~=world.players[1] or not ref.enabled or not insects.take(ref) then return false end
@@ -244,6 +311,8 @@ local function drainRemovals()
         local ref=p.ref
         if i>4 and config.openmwStagedSpawns~=false then
             removals[#removals+1]=p
+        elseif ref and ref:isValid() and crabMotion.is(ref.recordId) and api.dead(ref) then
+            -- Keep the normal grounded corpse.
         elseif ref and ref:isValid() and isBird(ref.recordId) and api.dead(ref) then
             api.releaseCorpse(ref)
         elseif ref and ref:isValid() then
@@ -260,6 +329,7 @@ local function onSave()
     -- Refs may be present in an OpenMW save. Record exactly ours; cull on reload, never infer by area.
     local refs=controller.handles()
     for _,ref in ipairs(insects.handles()) do refs[#refs+1]=ref end
+    for _,ref in ipairs(nippers.handles()) do refs[#refs+1]=ref end
     for _,p in ipairs(removals) do refs[#refs+1]=p.ref end
     local valid={}
     for _,ref in ipairs(refs) do if ref:isValid() then valid[#valid+1]=ref end end
@@ -269,6 +339,7 @@ local function onLoad(data)
     cameraView=nil
     controller.reset(true)
     insects.reset(true)
+    nippers.reset(true)
     corpses.reset()
     for _,ref in ipairs(data and data.falling or {}) do
         if ref:isValid() and isBird(ref.recordId) and api.dead(ref) then corpses.track(ref) end
@@ -286,9 +357,10 @@ local function cullOrphans()
     local living,queued={},{}
     for _,ref in ipairs(controller.handles()) do living[ref.id]=true end
     for _,ref in ipairs(insects.handles()) do living[ref.id]=true end
+    for _,ref in ipairs(nippers.handles()) do living[ref.id]=true end
     for _,p in ipairs(removals) do queued[p.ref.id]=true end
     for _,ref in ipairs(activations) do
-        if ref:isValid() and not (isBird(ref.recordId) and api.dead(ref)) and not living[ref.id] and not queued[ref.id] then
+        if ref:isValid() and not ((isBird(ref.recordId) or crabMotion.is(ref.recordId)) and api.dead(ref)) and not living[ref.id] and not queued[ref.id] then
             api.remove(ref)
             queued[ref.id]=true
         end
@@ -304,6 +376,7 @@ return {eventHandlers={AZ_AmbientBirdCamera=receiveView},engineHandlers={
         if config.openmwStagedSpawns==false then drainRemovals() end
         controller.update(dt)
         insects.update(dt)
+        nippers.update(dt)
         if config.openmwStagedSpawns~=false then drainRemovals() end
         corpses.update(dt)
     end,

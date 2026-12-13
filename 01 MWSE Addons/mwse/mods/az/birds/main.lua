@@ -4,6 +4,9 @@ local motion = require(prefix.."flight")
 local insectMotion = require(prefix.."insects")
 local corpseMotion = require(prefix.."corpses")
 local insectConfig = require(prefix.."insect_config")
+local crabMotion=require("az.birds.crabs")
+local crabConfig=require("az.birds.crab_config")
+local crabSand=require("az.birds.crab_sand")
 local api = {}
 local missing, reported = {}, {}
 local active, playerCellX, playerCellY, frames = {},nil,nil,0
@@ -12,7 +15,7 @@ local treeCache={}
 local corpses=corpseMotion.new(api)
 local function isBird(id)
     return type(id)=="string" and id:lower():match("^az_amb_")~=nil
-        and insectMotion.wingId(id)==nil
+        and insectMotion.wingId(id)==nil and not crabMotion.is(id)
 end
 local function log(s) mwse.log("[Lyithdonea Birds] %s",s) end
 api.log = log
@@ -180,7 +183,9 @@ end
 function api.remove(h)
     if not h or not h:valid() then return end
     local ref=h:getObject()
-    if isBird(ref.baseObject and ref.baseObject.id) and api.dead(h) then
+    if crabMotion.is(ref.baseObject and ref.baseObject.id) and api.dead(h) then
+        tes3.setSourceless(ref,false)
+    elseif isBird(ref.baseObject and ref.baseObject.id) and api.dead(h) then
         api.releaseCorpse(h)
     else
         ref:delete()
@@ -234,12 +239,89 @@ function api.insectAnchors(p,c,kind)
 end
 
 function api.matchesInsect(h,ref) return h:valid() and h:getObject()==ref end
+function api.birthReady() return true end
+function api.crabSpawn(p,x,y,z,yaw)
+    local start=tes3vector3.new(x,y,z+52)
+    local hit=tes3.rayTest{position=start,direction=tes3vector3.new(0,0,-1),maxDistance=64}
+    if hit and hit.reference then return nil end
+    local ref
+    local ok,err=pcall(function()
+        ref=tes3.createReference{object=crabMotion.id,cell=p.cell,
+            position=tes3vector3.new(x,y,z+2),orientation=tes3vector3.new(0,0,yaw),
+            scale=1,updateCollisionGroups=true}
+        if ref then tes3.setSourceless(ref) end
+    end)
+    if not ok then
+        if ref then ref:delete() end
+        warn("crabSpawn","Could not create Nipper: "..tostring(err))
+        return nil
+    end
+    return ref and tes3.makeSafeObjectHandle(ref)
+end
+function api.crabPosition(h)
+    if h and h:valid() and not api.dead(h) then
+        local ref=h:getObject()
+        if not ref.disabled then return ref.position end
+    end
+end
+function api.crabTravel(h,x,y,z)
+    local at=api.crabPosition(h)
+    if not at then return false end
+    local ref=h:getObject()
+    local dest=tes3vector3.new(x,y,z)
+    local delta=dest-at
+    if tes3.rayTest{position=at+tes3vector3.new(0,0,13), direction=delta:normalized(),
+        maxDistance=delta:length(),ignore={ref,tes3.player}} then return false end
+    tes3.setAITravel{reference=ref,destination=dest,reset=true}
+    return true
+end
+function api.crabStop(h)
+    if api.crabPosition(h) then tes3.setAIWander{reference=h:getObject(),range=0,duration=0,reset=true} end
+end
+function api.crabRestore(p,h,at)
+    if api.crabPosition(h) then
+        local ref=h:getObject()
+        local dest=tes3vector3.new(at.x,at.y,at.z)
+        if ref.cell~=p.cell then
+            tes3.positionCell{reference=ref,cell=p.cell,position=dest,orientation=ref.orientation}
+        else
+            ref.position=dest
+            ref:updateSceneGraph()
+        end
+    end
+end
+function api.crabKeepCorpse(h)
+    if h and h:valid() then tes3.setSourceless(h:getObject(),false) end
+end
+
 local controller = motion.new(api,config)
 local insects = insectMotion.new(api,insectConfig,config.seaLevel,motion.hourAllowed)
+local nippers=crabMotion.new(api,crabConfig,crabSand,config.seaLevel)
 event.register("activate",function(e)
     if e.activator~=tes3.player then return end
     local ref=e.target
     local base=ref and ref.baseObject
+    if base and crabMotion.is(base.id) then
+        local h=tes3.makeSafeObjectHandle(ref)
+        if api.dead(h) then return end -- dead Nippers use normal corpse looting
+        if ref.disabled or not nippers.contains(ref) then return false end
+        local ok,result=pcall(function()
+            ref:clone()
+            if tes3.getItemCount{reference=ref,item=crabMotion.meat}<1 then return false end
+            local before=tes3.getItemCount{reference=e.activator,item=crabMotion.meat}
+            tes3.transferItem{from=ref,to=e.activator,item=crabMotion.meat,count=1,playSound=false}
+            return tes3.getItemCount{reference=e.activator,item=crabMotion.meat}>before
+        end)
+        if ok and result then
+            nippers.take(ref)
+            ref:delete()
+            pcall(tes3.playSound,{sound=crabMotion.pickup,reference=e.activator})
+            local item=tes3.getObject(crabMotion.meat)
+            tes3.messageBox(string.format("You harvested 1 %s.",item and item.name or "Crab Meat"))
+        elseif not ok then warn("crabHarvest","Could not harvest Nipper: "..tostring(result))
+        else tes3.messageBox("You failed to harvest anything of value.") end
+        return false
+    end
     local wing=base and insectMotion.wingId(base.id)
     if not wing then return end
     if ref.disabled or not insects.take(ref) then return false end
@@ -262,7 +344,10 @@ event.register("activate",function(e)
 end)
 event.register("death",function(e)
     local ref=e.reference
-    if ref and isBird(ref.baseObject and ref.baseObject.id) then
+    if ref and crabMotion.is(ref.baseObject and ref.baseObject.id) then
+        api.crabKeepCorpse(tes3.makeSafeObjectHandle(ref))
+        nippers.take(ref) -- leave this corpse to normal game persistence
+    elseif ref and isBird(ref.baseObject and ref.baseObject.id) then
         -- The corpse must be saved as a normal game-created creature.
         api.releaseCorpse(tes3.makeSafeObjectHandle(ref))
     end
@@ -272,6 +357,7 @@ event.register("loaded",function()
     corpses.reset()
     controller.reset(true)
     insects.reset(true)
+    nippers.reset(true)
     active,playerCellX,playerCellY,frames={},nil,nil,0
     simulationDelta=nil
     treeCache={}
@@ -283,6 +369,7 @@ event.register("simulated",function()
     if dt then
         controller.update(dt)
         insects.update(dt)
+        nippers.update(dt)
         corpses.update(dt)
     end
 end)
