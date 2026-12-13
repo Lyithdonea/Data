@@ -1,40 +1,5 @@
 Merging plugins...
-Copying object to master: SOUN az_fcrab_step_l
-Copying object to master: SOUN az_hcrab_land
-Merging object to master: CREA az_crea_sandstrider
-Merging object to master: LEVC az_lvl_shore
-Copying object to master: SNDG az_crea_hermitcrab0004
-Copying object to master: SOUN az_hcrab_idle
-Copying object to master: SOUN az_hcrab_attack
-Copying object to master: SOUN az_hcrab_hurt
-Copying object to master: SOUN az_fcrab_step_r
-Copying object to master: SOUN az_fcrab_hurt
-Copying object to master: CREA az_crea_hermitcrab
-Copying object to master: SNDG az_crea_hermitcrab0000
-Copying object to master: SNDG az_crea_hermitcrab0006
-Merging object to master: CREA az_crea_Clinker
-Copying object to master: SOUN az_hcrab_step_r
-Copying object to master: SNDG az_crea_hermitcrab0001
-Copying object to master: SNDG az_crea_fiddlercrab0004
-Copying object to master: SNDG az_crea_fiddlercrab0005
-Copying object to master: SOUN az_hcrab_step_l
-Copying object to master: SNDG az_crea_hermitcrab0005
-Copying object to master: CREA az_crea_fiddlercrab
-Copying object to master: SNDG az_crea_fiddlercrab0000
-Copying object to master: SOUN az_fcrab_idle
-Copying object to master: SOUN az_fcrab_attack
-Copying object to master: SNDG az_crea_fiddlercrab0006
-Copying object to master: SOUN az_fcrab_land
-Copying object to master: SNDG az_crea_fiddlercrab0001
-Copying object to master: SNDG az_crea_fiddlercrab0007
-Copying object to master: SNDG az_crea_hermitcrab0007
-Merging exterior to master: (89, -79)
-Merging exterior to master: (91, -71)
-Merging exterior to master: (92, -76)
-Merging exterior to master: (92, -73)
-Merging exterior to master: (91, -72)
-Merging exterior to master: (92, -72)
-Removed deleted CREA object: az_crea_Clinker
-Removed deleted CREA object: az_crea_sandstrider
+Merging exterior to master: (84, -72)
+Merging interior to master: Dor Dalla, Guild of Mages, Pneumological Studies
 Saving results...
 Finished!
