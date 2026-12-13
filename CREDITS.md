@@ -44,6 +44,7 @@
 * [Alexander Zhelanov](http://opengameart.org/users/alexandr-zhelanov) - Music
 * AnimalMesh 3D - Parrot, Tukan, Hermit crab, and Fiddler crab
 * AnOldFriend - rope texture
+* Anthousai - Nipper attack sound
 * Aranarkus - Nature of the Et’Ada text
 * Archeopterix
 * Archange
@@ -85,7 +86,7 @@
 * Faarp
 * Fabrício Grigolin - Tukan normal call, alarm, and death sound
 * Fallen One - Model for Lamp Guard sword
-* Félix Blume - Parrot normal call, alarm, and death sound
+* Félix Blume - Parrot normal call, alarm, and death sound; hermit crab idle sound
 * FelixBDesign - hazelnut bush
 * Ghostnull - Shard Lights
 * Greatness7 - extensive assistance with mesh fixing and optimization, scripting help
@@ -150,6 +151,7 @@
 * Morovir - waterfalls and other miscellaneous resources
 * Nioliv - clothing meshes
 * Nobiax - For free plant models (check him out at DeviantArt.com)
+* Nox_Sound - Nipper landing sound
 * NZdawghaus – Market stand resource and Splash Resource Pack
 * Omn1 – On Kothringi book
 * Oom Fayett
@@ -165,6 +167,7 @@
 * Proudfoot
 * Psychopie
 * Qarl
+* quatricise - hermit crab attack sound
 * Rats - imperial seal & akaviri script art
 * Redwoodtreesprite
 * Reizeron
@@ -185,6 +188,7 @@
 * SomeKevin - tree model
 * spineinside – Toe-sap plant and wasabi
 * Stroti - Misc. resources
+* stuniverso - Hermit crab walking sounds
 * Taddeus - Rocks, Neccessities of Morrowind, and other resources
 * Tamriel Data (PT & PT teams) - Miscellaneous resources
 * TechArtBGN - Jungle tree
@@ -202,6 +206,7 @@
 * Valery.Li - fan coral
 * Vality7 - used some of his billboard meshes
 * Vance Wildlife Removal - Opossum roar sound
+* Vrymaa - Nipper drumming and skittering sounds
 * waalx - RealSwords: Woodsword
 * [Wen-M](http://wen-m.deviantart.com/) - inspiration for some weapons
 * Westerly - opossum bones
