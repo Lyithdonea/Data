@@ -214,7 +214,7 @@ function api.crabSpawn(p,x,y,z,yaw)
     local ref
     local ok,err=pcall(function()
         ref=world.createObject(crabMotion.id)
-        -- The CREA owns the half-scale multiplier; don't scale it twice.
+        -- The CREA owns the scale multiplier; don't scale it twice.
         ref:teleport(p.cell,util.vector3(x,y,z+2),{rotation=transform.rotateZ(yaw),onGround=false})
         ref:addScript("scripts/az/ambientanimals/crab_actor.lua")
     end)

@@ -1,4 +1,4 @@
--- Half scale and one HP are set on the native creature, not randomized here.
+-- The native record uses 0.5 scale and 1 HP; the mesh is baked to 60% for a final 0.3 size.
 return {
     enabled=true, maxAlive=4, maxPerVisit=5,
     firstDelay=.7, spawnInterval=1.1, attempts=20,
