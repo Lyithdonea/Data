@@ -1,26 +1,14 @@
 Merging plugins...
-Copying object to master: MISC az_Misc_FeathersArini
 Merging object to master: CREA az_Amb_kolibri01
-Copying object to master: MISC az_Misc_FeathersKolibri01
-Merging object to master: CREA az_crea_tukan
-Merging object to master: CREA az_crea_parrot
-Merging object to master: CREA az_Amb_goldfinch01
-Merging object to master: CREA az_Amb_sparrow01
-Copying object to master: MISC az_Misc_FeathersKolibri02
-Merging object to master: CREA az_Amb_parrot
-Copying object to master: MISC az_Misc_FeathersSeagull
-Merging object to master: CREA az_crea_kolibri01
-Merging object to master: CREA az_Amb_tukan
-Merging object to master: CREA az_Amb_seagull
-Merging object to master: CREA az_Amb_kolibri03
-Merging object to master: CREA az_Amb_goldfinch02
-Merging object to master: CREA az_Amb_sparrow02
-Copying object to master: MISC az_Misc_FeathersTukan
 Merging object to master: CREA az_crea_kolibri03
-Copying object to master: MISC az_Misc_FeathersKolibri03
+Merging object to master: MISC az_Misc_FeathersKolibri01
 Merging object to master: CREA az_Amb_kolibri02
-Merging object to master: INGR az_ab_bird_feathers
+Merging object to master: LEVC az_lvl_air_TI
+Merging object to master: MISC az_Misc_FeathersKolibri02
+Merging object to master: CREA az_crea_kolibri01
+Merging object to master: LEVC az_lvl_air
+Merging object to master: MISC az_Misc_FeathersKolibri03
 Merging object to master: CREA az_crea_kolibri02
-Removed deleted INGR object: az_ab_bird_feathers
+Merging object to master: CREA az_Amb_kolibri03
 Saving results...
 Finished!
