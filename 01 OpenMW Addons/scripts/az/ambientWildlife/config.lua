@@ -137,7 +137,7 @@ return {
             hours = { { 5.5, 20.75 } },
             soloChance = 0.28, groupSize = { 2, 6 },
             formations = { "loose", "vee", "line" },
-            spacing = 115, jitter = 18, layer = 42,
+            spacing = 150, jitter = 18, layer = 42,
             spawnHeight = { 1750, 2800 }, -- above ground/water at spawn
             speed = { 175, 270 }, lifetime = { 40, 75 }, scale = { 0.85, 1.18 },
             yawOffset = 0, bank = 0.19,
