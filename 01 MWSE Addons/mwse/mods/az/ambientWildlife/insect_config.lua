@@ -1,9 +1,9 @@
--- Close-range insects. Distances and heights are in world units; time is the game hour.
+-- Close-range insects and Fairywings. Distances and heights are in world units; time is the game hour.
 -- Edit this file in the installed engine folder. Both editions ship the same defaults.
 return {
     enabled = true,
     debug = false,
-    maxPerCell = 10,            -- spawn budget for one visit; killed insects do not refill it
+    maxPerCell = 10,            -- insect budget per visit; Fairywings have their own cap
     spawnRadius = 1750,         -- player-to-anchor horizontal distance
     minPlayerDistance = 600,   -- keep both the anchor and the actual birth out of arm\'s reach
     cameraSpawnMargin = 120,   -- extra depth behind the view before an insect can appear
@@ -29,16 +29,25 @@ return {
         hours = {{6,20}},
         records = {"az_amb_butterfly01","az_amb_butterfly02","az_amb_butterfly03",
             "az_amb_butterfly04","az_amb_butterfly05","az_amb_butterfly06"},
-        radius = {30,135}, height = {65,155}, clearance = 35,
-        scale = {0.86,1.14}, targetSeconds = {0.45,1.3}, speed = {40,112}, turnRate = 8,
+        radius = {60,270}, height = {65,155}, clearance = 35,
+        scale = {0.86,1.14}, targetSeconds = {0.9,2.6}, speed = {40,112}, turnRate = 8,
         yawOffset = 0,
+    },
+    -- The CREA owns the 0.5 scale. Keep the reference scale at 1.
+    fairywing = {
+        key = "fairywing", enabled = true, maxPerCell = 4, maxPerAnchor = 2,
+        hours = {{6,19.5}},
+        records = {"az_amb_kolibri01","az_amb_kolibri02","az_amb_kolibri03"},
+        radius = {65,260}, height = {95,210}, clearance = 65,
+        scale = {1,1}, targetSeconds = {0.85,1.65}, speed = {145,295}, turnRate = 12,
+        yawOffset = 0, -- the animated mesh faces local +Y
     },
     moth = {
         key = "moth", enabled = true, maxPerCell = 5, maxPerAnchor = 3,
         hours = {{20,6}}, -- wraps over midnight
         records = {"az_amb_moth01","az_amb_moth02","az_amb_moth03",
             "az_amb_moth04","az_amb_moth05","az_amb_moth06"},
-        radius = {42,115}, height = {18,90}, clearance = 35,
+        radius = {84,230}, height = {18,90}, clearance = 35,
         scale = {0.85,1.12}, targetSeconds = {0.65,2.1}, speed = {55,145}, turnRate = 9,
         yawOffset = 0,
     },

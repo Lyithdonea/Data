@@ -1,5 +1,6 @@
 -- Counts are per visit to the player's exterior cell, not per render radius or time window.
 local M={}
+local species={"butterfly","moth","fairywing"}
 local pi,tau=math.pi,2*math.pi
 local sin,cos,sqrt,abs,exp=math.sin,math.cos,math.sqrt,math.abs,math.exp
 local max,min=math.max,math.min
@@ -20,6 +21,12 @@ function M.anchorKind(config,id,light)
     end
     if matches(id,config.flowerPatterns) then return "flower" end
     if matches(id,config.bushPatterns) then return "bush" end
+end
+function M.isFairywing(id)
+    return type(id)=="string" and id:lower():match("^az_amb_kolibri0[1-3]$")~=nil
+end
+function M.harvestBlocked(id,dead)
+    return M.isFairywing(id) and not dead
 end
 function M.wingId(recordId)
     if type(recordId)~="string" then return nil end
@@ -69,7 +76,7 @@ local function validate(c)
     for _,list in ipairs({c.flowerPatterns,c.bushPatterns,c.excludeLightPatterns}) do
         for _,p in ipairs(list) do assert(pcall(string.find,"",p),"Lyithdonea Insects: invalid anchor pattern") end
     end
-    for _,name in ipairs({"butterfly","moth"}) do
+    for _,name in ipairs(species) do
         local s=c[name]
         cap(s.maxPerCell,0,30,name..".maxPerCell")
         cap(s.maxPerAnchor,1,10,name..".maxPerAnchor")
@@ -94,10 +101,10 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
     validate(c)
     rng=rng or math.random
     local self={}
-    local cell, insects, anchors, used, dominant, totals, sleep, refresh, flip
+    local cell, insects, anchors, used, dominant, totals, sleep, refresh, nextSpecies
     local function resetState()
-        cell,insects,anchors,used,dominant,totals=nil,{},{},{},{},{all=0,butterfly=0,moth=0}
-        sleep,refresh,flip=0,0,false
+        cell,insects,anchors,used,dominant,totals=nil,{},{},{insect={},fairywing={}},{},{all=0,butterfly=0,moth=0,fairywing=0}
+        sleep,refresh,nextSpecies=0,0,1
     end
     resetState()
     function self.reset(forget)
@@ -114,7 +121,7 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
     function self.take(ref)
         if not api.matchesInsect then return false end
         for i,b in ipairs(insects) do
-            if api.matchesInsect(b.handle,ref) then
+            if b.name~="fairywing" and api.matchesInsect(b.handle,ref) then
                 -- Reserve the harvest before touching inventory; repeated activations pay nothing.
                 table.remove(insects,i)
                 return true
@@ -143,12 +150,13 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
         return api.lookAway and api.lookAway(p,x,y,z,c.cameraSpawnMargin or 120)==true
     end
     local function choose(name,s,p)
+        local quota=used[name=="fairywing" and "fairywing" or "insect"]
         local flower,bush,light={},{},{}
         for _,a in ipairs(anchors) do
             local d=dist2(p.x,p.y,a.x,a.y)
             local pool=(name=="moth" and a.kind=="light" and light)
-                or (name=="butterfly" and (a.kind=="flower" and flower or a.kind=="bush" and bush))
-            if pool and (used[a.key] or 0)<s.maxPerAnchor and
+                or (name~="moth" and (a.kind=="flower" and flower or a.kind=="bush" and bush))
+            if pool and (quota[a.key] or 0)<s.maxPerAnchor and
                 d>=c.minPlayerDistance^2 and d<=c.spawnRadius^2
                 and abs(a.z-p.z)<=c.maxPlayerHeightDifference and a.z>=seaLevel-24
                 and hidden(p,a.x,a.y,a.z+(s.height[1]+s.height[2])*0.5) then
@@ -177,18 +185,22 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
         if z>a.z+s.height[2]+100 or not hidden(p,x,y,z) then return false end
         local direction=rng()<0.5 and -1 or 1
         local yaw=phase+direction*pi/2
-        local variety=M.variety(dominant[a.key],#s.records,c.mixedVarietyChance,rng)
+        local localBird=name=="fairywing"
+        local variantKey=(localBird and "fairywing:" or "insect:")..a.key
+        local variety=M.variety(dominant[variantKey],#s.records,c.mixedVarietyChance,rng)
         local handle=api.spawn(s.records[variety],x,y,z,
             yaw+s.yawOffset,value(s.scale,rng),p)
         if not handle then return false end
-        dominant[a.key]=dominant[a.key] or variety
+        dominant[variantKey]=dominant[variantKey] or variety
         insects[#insects+1]={handle=handle,s=s,name=name,x=x,y=y,z=z,yaw=yaw,
             ax=a.x,ay=a.y,az=a.z,age=0,angle=phase,phase=rng()*tau,dir=direction,
             targetDir=direction,radius=radius,wantRadius=radius,h=h,wantH=h,
             floor=max(land,seaLevel)+s.clearance,look=0,retarget=0,dx=x,dy=y,
             speed=value(s.speed,rng),tx=x,ty=y,vx=0,vy=0}
-        totals.all,totals[name]=totals.all+1,totals[name]+1
-        used[a.key]=(used[a.key] or 0)+1
+        totals[name]=totals[name]+1
+        if not localBird then totals.all=totals.all+1 end
+        local quota=used[localBird and "fairywing" or "insect"]
+        quota[a.key]=(quota[a.key] or 0)+1
         if c.debug and api.log then
             api.log(string.format("spawn %s at %s (cell visit %d/%d)",name,a.kind,totals.all,c.maxPerCell))
         end
@@ -202,7 +214,7 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
             b.wantH=value(s.height,rng)
             b.wantRadius=value(s.radius,rng)
             b.speed=value(s.speed,rng)
-            if b.name=="butterfly" then
+            if b.name~="moth" then
                 local a=rng()*tau
                 b.tx,b.ty=bounds(p,b.ax+sin(a)*b.wantRadius,b.ay+cos(a)*b.wantRadius)
             elseif rng()<0.24 then
@@ -218,13 +230,16 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
             local r=b.radius+8*sin(b.age*4.4+b.phase)
             targetX,targetY=b.ax+sin(b.angle)*r,b.ay+cos(b.angle)*r
         else
-            targetX,targetY=b.tx+9*sin(b.age*6+b.phase),b.ty+12*cos(b.age*5+b.phase)
+            -- Hummingbird-like dashes into small hover motions rather than an orbit.
+            local sway=b.name=="fairywing" and 3.5 or 9
+            targetX,targetY=b.tx+sway*sin(b.age*6+b.phase),b.ty+1.3*sway*cos(b.age*5+b.phase)
         end
         targetX,targetY=bounds(p,targetX,targetY)
         local dx,dy=targetX-b.x,targetY-b.y
         local distance=sqrt(dx^2+dy^2)
-        local speed=min(b.speed,max(0,4.5*distance))
-        local k=1-exp(-7*dt)
+        local localBird=b.name=="fairywing"
+        local speed=min(b.speed,max(0,(localBird and 5.4 or 4.5)*distance))
+        local k=1-exp(-(localBird and 9 or 7)*dt)
         if distance>0.01 then
             b.vx=b.vx+(dx/distance*speed-b.vx)*k
             b.vy=b.vy+(dy/distance*speed-b.vy)*k
@@ -236,7 +251,7 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
             local land=api.height(x,y)
             if valid(land) then b.floor=max(land,seaLevel)+s.clearance end
         end
-        local flutter=sin(b.age*(b.name=="butterfly" and 8 or 10)+b.phase)*7
+        local flutter=sin(b.age*(localBird and 5 or b.name=="butterfly" and 8 or 10)+b.phase)*(localBird and 4 or 7)
         local zz=max(b.floor,b.az+b.h+flutter)
         local z=max(b.floor,b.z+(zz-b.z)*(1-exp(-5*dt)))
         if dist2(x,y,b.x,b.y)>0.0025 then
@@ -257,26 +272,27 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
             local b=insects[i]
             if not animate(b,dt,p) then api.remove(b.handle);table.remove(insects,i) end
         end
-        if totals.all>=c.maxPerCell or p.z<seaLevel-45 then return end
+        if p.z<seaLevel-45 then return end
         refresh,sleep=refresh-dt,sleep-dt
         if sleep>0 or (api.birthReady and not api.birthReady()) then return end
         sleep=c.spawnInterval
         if api.spawnAllowed and not api.spawnAllowed(p) then return end
-        local function eligible(name)
+        local eligible={}
+        for i,name in ipairs(species) do
             local s=c[name]
-            return s.enabled~=false and totals[name]<s.maxPerCell and hourAllowed(p.hour,s.hours)
+            eligible[i]=s.enabled~=false and totals[name]<s.maxPerCell
+                and (name=="fairywing" or totals.all<c.maxPerCell) and hourAllowed(p.hour,s.hours)
         end
-        local butterfly,moth=eligible("butterfly"),eligible("moth")
-        if not butterfly and not moth then return end
+        if not (eligible[1] or eligible[2] or eligible[3]) then return end
         if refresh<=0 then anchors=api.insectAnchors(p,c,M.anchorKind);refresh=c.anchorRefresh end
-        flip=not flip
-        if flip then
-            if butterfly and spawn("butterfly",p) then return end
-            if moth then spawn("moth",p) end
-        else
-            if moth and spawn("moth",p) then return end
-            if butterfly then spawn("butterfly",p) end
+        for attempt=0,#species-1 do
+            local i=(nextSpecies+attempt-1)%#species+1
+            if eligible[i] and spawn(species[i],p) then
+                nextSpecies=i%#species+1
+                return
+            end
         end
+        nextSpecies=nextSpecies%#species+1
     end
     return self
 end

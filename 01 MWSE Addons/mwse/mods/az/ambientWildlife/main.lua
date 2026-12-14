@@ -327,6 +327,10 @@ event.register("activate",function(e)
         else tes3.messageBox("You failed to harvest anything of value.") end
         return false
     end
+    if base and insectMotion.isFairywing(base.id) then
+        if insectMotion.harvestBlocked(base.id,api.dead(tes3.makeSafeObjectHandle(ref))) then return false end
+        return -- dead Fairywings use native corpse loot
+    end
     local wing=base and insectMotion.wingId(base.id)
     if not wing then return end
     if ref.disabled or not insects.take(ref) then return false end

@@ -144,21 +144,7 @@ return {
             circle = { enabled = true, chance = 0.60, radius = { 850, 1450 }, lift = 65 },
             murmur = { minSize = 4, interval = { 4, 8 }, turnDegrees = { 12, 42 }, compression = 0.14 },
         },
-        {
-            key = "kolibri", enabled = true, weight = 1, maxFlocks = 2,
-            records = { "az_amb_kolibri01", "az_amb_kolibri02", "az_amb_kolibri03" },
-            habitat = "inland", coastRadius = 950, coastInnerFraction = 0.42,
-            minCoastLandSamples = 5, -- of 16; center must also be dry
-            groundAltitude = { 12, 5000 },
-            hours = { { 6, 19.5 } },
-            soloChance = 0.12, groupSize = { 4, 8 },
-            formations = { "loose", "arc" },
-            spacing = 76, jitter = 14, layer = 34,
-            spawnHeight = { 1400, 2200 },
-            speed = { 215, 335 }, lifetime = { 34, 64 }, scale = { 0.87, 1.12 },
-            yawOffset = 0, bank = 0.23, -- The animated xNIF faces local +Y.
-            murmur = { minSize = 4, interval = { 3, 6 }, turnDegrees = { 20, 56 }, compression = 0.20 },
-        },
+        -- Fairywings now use the close-range flora controller in insect_config.lua.
         {
             key = "goldfinch", enabled = true, weight = 0.85, maxFlocks = 2,
             records = { "az_amb_goldfinch01", "az_amb_goldfinch02" },

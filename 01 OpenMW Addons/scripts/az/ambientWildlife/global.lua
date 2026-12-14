@@ -280,6 +280,10 @@ interfaces.Activation.addHandlerForType(types.Creature,function(ref,actor)
         else warn("crabHarvest","Could not harvest Nipper: "..tostring(err)) end
         return false
     end
+    if insectMotion.isFairywing(ref.recordId) then
+        if insectMotion.harvestBlocked(ref.recordId,api.dead(ref)) then return false end
+        return -- dead Fairywings use native corpse loot
+    end
     local wing=insectMotion.wingId(ref.recordId)
     if not wing then return end
     if actor~=world.players[1] or not ref.enabled or not insects.take(ref) then return false end
