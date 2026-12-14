@@ -150,7 +150,7 @@ function api.corpseState(ref)
     if not api.dead(ref) or not ref.enabled or not ref.cell or not ref.cell.isExterior then return nil end
     local p=ref.position
     local ground=core.land.getHeightAt(util.vector3(p.x,p.y,0),ref.cell)
-    return {z=p.z,floor=ground and ground+3}
+    return corpseMotion.terrainState(ref.recordId,p.z,ground)
 end
 function api.placeCorpse(ref,z)
     if not api.dead(ref) or not ref.enabled or not ref.cell then return false end

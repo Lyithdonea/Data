@@ -161,6 +161,11 @@ function api.releaseCorpse(h)
     if not h or not h:valid() then return end
     local ref=h:getObject()
     if ref.mobile then ref.mobile.movementCollision=true end
+    -- Drop the scripted flight bank so the folded wing rests level.
+    if corpseMotion.isKolibri(ref.baseObject.id) and ref.orientation.y~=0 then
+        ref.orientation=tes3vector3.new(0,0,ref.orientation.z)
+        ref:updateSceneGraph()
+    end
     tes3.setSourceless(ref,false)
     corpses.track(h)
 end
@@ -170,7 +175,7 @@ function api.corpseState(h)
     if ref.disabled or not ref.cell or ref.cell.isInterior then return nil end
     local p=ref.position
     local ground=tes3.dataHandler:getLandHeightAtPosition(tes3vector3.new(p.x,p.y,0))
-    return {z=p.z,floor=ground and ground+3}
+    return corpseMotion.terrainState(ref.baseObject.id,p.z,ground)
 end
 function api.placeCorpse(h,z)
     if not api.dead(h) then return false end

@@ -1,6 +1,15 @@
 -- A dead bird is a normal engine actor. Only assist its vertical motion if
 -- the engine leaves it suspended in mid-air; never replay or replace Death.
 local M={}
+function M.isKolibri(id)
+    return id and id:lower():match("^az_amb_kolibri%d%d$")~=nil
+end
+function M.terrainState(id,z,ground)
+    -- Kolibri fold down to the actor origin. Extra clearance lifts the
+    -- whole bird, even if the last assisted step is only a few units.
+    local clearance=M.isKolibri(id) and 0 or 3
+    return {z=z,floor=ground and ground+clearance,tolerance=clearance}
+end
 function M.new(api)
     local pending={}
     local self={}
@@ -27,7 +36,7 @@ function M.new(api)
             if not state then
                 pending[key]=nil
             elseif state.floor~=nil then
-                if state.grounded or state.z<=state.floor+3 then
+                if state.grounded or state.z<=state.floor+(state.tolerance or 3) then
                     pending[key]=nil
                 elseif not b.z then
                     b.z=state.z

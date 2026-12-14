@@ -206,6 +206,7 @@
 * Valery.Li - fan coral
 * Vality7 - used some of his billboard meshes
 * Vance Wildlife Removal - Opossum roar sound
+* victorberdugo1 - seagull feathers texture
 * Vrymaa - Nipper drumming and skittering sounds
 * waalx - RealSwords: Woodsword
 * [Wen-M](http://wen-m.deviantart.com/) - inspiration for some weapons
