@@ -1,7 +1,7 @@
 local world = require("openmw.world")
-local config = require("scripts.az.ambientanimals.feather_hits.config")
+local config = require("scripts.az.ambientWildlife.feather_hits.config")
 local statics = require("openmw.types").Static.records
-local scriptPath = "scripts/az/ambientanimals/feather_hits/actor.lua"
+local scriptPath = "scripts/az/ambientWildlife/feather_hits/actor.lua"
 
 local function onActorActive(actor)
     local bird = config.birds[actor.recordId:lower()]

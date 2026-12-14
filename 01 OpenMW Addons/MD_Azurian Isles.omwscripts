@@ -1,7 +1,7 @@
-GLOBAL: scripts/az/ambientanimals/global.lua
-PLAYER: scripts/az/ambientanimals/spawn_camera.lua
-GLOBAL: scripts/az/ambientanimals/feather_hits/global.lua
-CUSTOM: scripts/az/ambientanimals/feather_hits/actor.lua
-GLOBAL: scripts/az/ambientanimals/landing/global.lua
-CUSTOM: scripts/az/ambientanimals/landing/land.lua
-CUSTOM: scripts/az/ambientanimals/crab_actor.lua
+GLOBAL: scripts/az/ambientWildlife/global.lua
+PLAYER: scripts/az/ambientWildlife/spawn_camera.lua
+GLOBAL: scripts/az/ambientWildlife/feather_hits/global.lua
+CUSTOM: scripts/az/ambientWildlife/feather_hits/actor.lua
+GLOBAL: scripts/az/ambientWildlife/landing/global.lua
+CUSTOM: scripts/az/ambientWildlife/landing/land.lua
+CUSTOM: scripts/az/ambientWildlife/crab_actor.lua

@@ -1,12 +1,12 @@
-local prefix = "az.ambientanimals."
+local prefix = "az.ambientWildlife."
 local config = require(prefix.."config")
 local motion = require(prefix.."flight")
 local insectMotion = require(prefix.."insects")
 local corpseMotion = require(prefix.."corpses")
 local insectConfig = require(prefix.."insect_config")
-local crabMotion=require("az.ambientanimals.crabs")
-local crabConfig=require("az.ambientanimals.crab_config")
-local crabSand=require("az.ambientanimals.crab_sand")
+local crabMotion=require("az.ambientWildlife.crabs")
+local crabConfig=require("az.ambientWildlife.crab_config")
+local crabSand=require("az.ambientWildlife.crab_sand")
 local api = {}
 local missing, reported = {}, {}
 local active, playerCellX, playerCellY, frames = {},nil,nil,0

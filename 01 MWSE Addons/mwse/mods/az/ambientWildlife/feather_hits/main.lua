@@ -1,4 +1,4 @@
-local config = require("az.ambientanimals.feather_hits.config")
+local config = require("az.ambientWildlife.feather_hits.config")
 local function onDamaged(e)
     if e.source ~= tes3.damageSource.attack or not e.damage or e.damage <= 0 then return end
     local ref = e.reference

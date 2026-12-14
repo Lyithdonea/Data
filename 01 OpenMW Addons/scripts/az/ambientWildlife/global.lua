@@ -4,14 +4,14 @@ local types = require("openmw.types")
 local interfaces = require("openmw.interfaces")
 local util = require("openmw.util")
 local transform = util.transform
-local config = require("scripts.az.ambientanimals.config")
-local motion = require("scripts.az.ambientanimals.flight")
-local insectMotion = require("scripts.az.ambientanimals.insects")
-local corpseMotion = require("scripts.az.ambientanimals.corpses")
-local insectConfig = require("scripts.az.ambientanimals.insect_config")
-local crabMotion=require("scripts.az.ambientanimals.crabs")
-local crabConfig=require("scripts.az.ambientanimals.crab_config")
-local crabSand=require("scripts.az.ambientanimals.crab_sand")
+local config = require("scripts.az.ambientWildlife.config")
+local motion = require("scripts.az.ambientWildlife.flight")
+local insectMotion = require("scripts.az.ambientWildlife.insects")
+local corpseMotion = require("scripts.az.ambientWildlife.corpses")
+local insectConfig = require("scripts.az.ambientWildlife.insect_config")
+local crabMotion=require("scripts.az.ambientWildlife.crabs")
+local crabConfig=require("scripts.az.ambientWildlife.crab_config")
+local crabSand=require("scripts.az.ambientWildlife.crab_sand")
 local api, missing, reported = {}, {}, {}
 local cameraView
 local usedBirth=false
@@ -216,7 +216,7 @@ function api.crabSpawn(p,x,y,z,yaw)
         ref=world.createObject(crabMotion.id)
         -- The CREA owns the scale multiplier; don't scale it twice.
         ref:teleport(p.cell,util.vector3(x,y,z+2),{rotation=transform.rotateZ(yaw),onGround=false})
-        ref:addScript("scripts/az/ambientanimals/crab_actor.lua")
+        ref:addScript("scripts/az/ambientWildlife/crab_actor.lua")
     end)
     if not ok then
         if ref then api.remove(ref) end

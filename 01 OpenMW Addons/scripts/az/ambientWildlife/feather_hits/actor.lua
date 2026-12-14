@@ -2,7 +2,7 @@ local self = require("openmw.self")
 local core = require("openmw.core")
 local util = require("openmw.util")
 local combat = require("openmw.interfaces").Combat
-local config = require("scripts.az.ambientanimals.feather_hits.config")
+local config = require("scripts.az.ambientWildlife.feather_hits.config")
 local bird = config.birds[self.recordId:lower()]
 
 if combat and bird and config.colors[bird.featherColor] then
