@@ -11,6 +11,8 @@ return {
     firstDelay = 0.3, spawnInterval = 0.75, anchorRefresh = 8,
     minLightRadius = 48,
     mixedVarietyChance = 0.08,  -- later insects at the same anchor usually match the first
+    groupRadius = 320,          -- nearby flowers/lights share a group budget
+    groupSizeWeights = {65, 24, 8, 2.5, 0.5}, -- relative weights for groups of 1 through 5
     flowerChance = 0.86,       -- when flowers and bushes are both available nearby
     flowerPatterns = {
         "^az_flora_ti_flower_", "^az_flora_flower_", "^az_flora_tallflower",
@@ -39,7 +41,8 @@ return {
         hours = {{6,19.5}},
         records = {"az_amb_kolibri01","az_amb_kolibri02","az_amb_kolibri03"},
         radius = {65,260}, height = {95,210}, clearance = 65,
-        scale = {1,1}, targetSeconds = {0.85,1.65}, speed = {145,295}, turnRate = 12,
+        scale = {1,1}, hoverSeconds = {2.4,4.6}, dartSeconds = {0.22,0.50},
+        dartDistance = {55,235}, hoverBob = 1.5, turnRate = 18,
         yawOffset = 0, -- the animated mesh faces local +Y
     },
     moth = {

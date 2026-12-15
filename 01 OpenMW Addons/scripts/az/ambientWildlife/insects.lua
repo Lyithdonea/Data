@@ -72,6 +72,15 @@ local function validate(c)
     bound(c.anchorRefresh,1,120,"anchorRefresh")
     bound(c.minLightRadius,1,4096,"minLightRadius")
     bound(c.flowerChance,0,1,"flowerChance")
+    bound(c.groupRadius,10,1500,"groupRadius")
+    assert(type(c.groupSizeWeights)=="table","Lyithdonea Insects: invalid groupSizeWeights")
+    cap(#c.groupSizeWeights,1,10,"groupSizeWeights length")
+    local totalWeight=0
+    for i,w in ipairs(c.groupSizeWeights) do
+        bound(w,0,10000,"groupSizeWeights["..i.."]")
+        totalWeight=totalWeight+w
+    end
+    assert(totalWeight>0,"Lyithdonea Insects: groupSizeWeights must have a positive weight")
     bound(c.mixedVarietyChance,0,1,"mixedVarietyChance")
     for _,list in ipairs({c.flowerPatterns,c.bushPatterns,c.excludeLightPatterns}) do
         for _,p in ipairs(list) do assert(pcall(string.find,"",p),"Lyithdonea Insects: invalid anchor pattern") end
@@ -83,8 +92,15 @@ local function validate(c)
         range(s.radius,10,350,name..".radius")
         range(s.height,0,550,name..".height")
         range(s.scale,0.15,3,name..".scale")
-        range(s.targetSeconds,0.15,8,name..".targetSeconds")
-        range(s.speed,10,450,name..".speed")
+        if name=="fairywing" then
+            range(s.hoverSeconds,0.25,30,name..".hoverSeconds")
+            range(s.dartSeconds,0.15,2,name..".dartSeconds")
+            range(s.dartDistance,15,700,name..".dartDistance")
+            bound(s.hoverBob,0,12,name..".hoverBob")
+        else
+            range(s.targetSeconds,0.15,8,name..".targetSeconds")
+            range(s.speed,10,450,name..".speed")
+        end
         bound(s.clearance,10,200,name..".clearance")
         bound(s.turnRate,1,35,name..".turnRate")
         bound(s.yawOffset,-tau,tau,name..".yawOffset")
@@ -101,9 +117,10 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
     validate(c)
     rng=rng or math.random
     local self={}
-    local cell, insects, anchors, used, dominant, totals, sleep, refresh, nextSpecies
+    local cell, insects, anchors, used, dominant, totals, groups, sleep, refresh, nextSpecies
     local function resetState()
         cell,insects,anchors,used,dominant,totals=nil,{},{},{insect={},fairywing={}},{},{all=0,butterfly=0,moth=0,fairywing=0}
+        groups={}
         sleep,refresh,nextSpecies=0,0,1
     end
     resetState()
@@ -149,6 +166,24 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
         -- not character heading (which can differ in third person).
         return api.lookAway and api.lookAway(p,x,y,z,c.cameraSpawnMargin or 120)==true
     end
+    local function groupAt(a)
+        local nearest,best=nil,c.groupRadius^2
+        for _,g in ipairs(groups) do
+            local d=dist2(a.x,a.y,g.x,g.y)+(a.z-g.z)^2
+            if d<=best then nearest,best=g,d end
+        end
+        return nearest
+    end
+    local function groupLimit()
+        local total=0
+        for _,weight in ipairs(c.groupSizeWeights) do total=total+weight end
+        local roll=rng()*total
+        for size,weight in ipairs(c.groupSizeWeights) do
+            roll=roll-weight
+            if roll<0 then return size end
+        end
+        return #c.groupSizeWeights
+    end
     local function choose(name,s,p)
         local quota=used[name=="fairywing" and "fairywing" or "insect"]
         local flower,bush,light={},{},{}
@@ -160,7 +195,10 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
                 d>=c.minPlayerDistance^2 and d<=c.spawnRadius^2
                 and abs(a.z-p.z)<=c.maxPlayerHeightDifference and a.z>=seaLevel-24
                 and hidden(p,a.x,a.y,a.z+(s.height[1]+s.height[2])*0.5) then
-                pool[#pool+1]={anchor=a,weight=1/(1+sqrt(d)/350)}
+                local group=groupAt(a)
+                if not group or group.count<group.limit then
+                    pool[#pool+1]={anchor=a,weight=1/(1+sqrt(d)/350)}
+                end
             end
         end
         if name=="moth" then return pick(light,p) end
@@ -191,12 +229,21 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
         local handle=api.spawn(s.records[variety],x,y,z,
             yaw+s.yawOffset,value(s.scale,rng),p)
         if not handle then return false end
+        local group=groupAt(a)
+        if not group then
+            -- Roll once after the first successful birth; retries, harvests, and
+            -- day/night changes must not refill the group's budget during this visit.
+            group={x=a.x,y=a.y,z=a.z,count=0,limit=groupLimit()}
+            groups[#groups+1]=group
+        end
+        group.count=group.count+1
         dominant[variantKey]=dominant[variantKey] or variety
         insects[#insects+1]={handle=handle,s=s,name=name,x=x,y=y,z=z,yaw=yaw,
             ax=a.x,ay=a.y,az=a.z,age=0,angle=phase,phase=rng()*tau,dir=direction,
             targetDir=direction,radius=radius,wantRadius=radius,h=h,wantH=h,
             floor=max(land,seaLevel)+s.clearance,look=0,retarget=0,dx=x,dy=y,
-            speed=value(s.speed,rng),tx=x,ty=y,vx=0,vy=0}
+            speed=not localBird and value(s.speed,rng) or nil,tx=x,ty=y,vx=0,vy=0,
+            hover=localBird and value(s.hoverSeconds,rng) or nil,hoverZ=z}
         totals[name]=totals[name]+1
         if not localBird then totals.all=totals.all+1 end
         local quota=used[localBird and "fairywing" or "insect"]
@@ -206,7 +253,65 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
         end
         return true
     end
+    local function startDart(b,p)
+        local s=b.s
+        for _=1,8 do
+            local a,r=rng()*tau,value(s.radius,rng)
+            local x,y=bounds(p,b.ax+sin(a)*r,b.ay+cos(a)*r)
+            local d=sqrt(dist2(x,y,b.x,b.y))
+            if d>=s.dartDistance[1] and d<=s.dartDistance[2] then
+                local land=api.height(x,y)
+                if valid(land) then
+                    local z=max(b.az+value(s.height,rng),max(land,seaLevel)+s.clearance)
+                    if z<=b.az+s.height[2]+100 then
+                        local distance=sqrt(d*d+(z-b.z)^2)
+                        local t=clamp(distance/s.dartDistance[2],0,1)
+                        b.dart={x0=b.x,y0=b.y,z0=b.z,x=x,y=y,z=z,elapsed=0,
+                            yaw=heading(x-b.x,y-b.y),
+                            seconds=s.dartSeconds[1]+t*(s.dartSeconds[2]-s.dartSeconds[1])}
+                        return true
+                    end
+                end
+            end
+        end
+        return false
+    end
+    local function animateFairywing(b,dt,p)
+        local s=b.s
+        b.age=b.age+dt
+        if not b.dart then
+            b.hover=b.hover-dt
+            if b.hover<=0 and not startDart(b,p) then
+                b.hover=value(s.hoverSeconds,rng)
+            end
+        end
+        local x,y,z=b.x,b.y,b.z
+        local dart=b.dart
+        if dart then
+            dart.elapsed=dart.elapsed+dt
+            local t=min(1,dart.elapsed/dart.seconds)
+            local u=t*t*(3-2*t) -- accelerate and brake without carrying drift into the hover
+            x,y=dart.x0+(dart.x-dart.x0)*u,dart.y0+(dart.y-dart.y0)*u
+            local land=api.height(x,y)
+            if valid(land) then b.floor=max(land,seaLevel)+s.clearance end
+            z=max(b.floor,dart.z0+(dart.z-dart.z0)*u)
+            b.yaw=wrap(b.yaw+clamp(wrap(dart.yaw-b.yaw),-s.turnRate*dt,s.turnRate*dt))
+            if t==1 then
+                b.dart=nil
+                b.hover=value(s.hoverSeconds,rng)
+                b.hoverZ=z
+            end
+        else
+            -- Stay in place and don't steer into the tiny vertical hover bob.
+            local target=max(b.floor,b.hoverZ+s.hoverBob*sin(b.age*3.1+b.phase))
+            z=max(b.floor,b.z+(target-b.z)*(1-exp(-6*dt)))
+        end
+        if not api.move(b.handle,x,y,z,b.yaw+s.yawOffset,0,p) then return false end
+        b.x,b.y,b.z=x,y,z
+        return true
+    end
     local function animate(b,dt,p)
+        if b.name=="fairywing" then return animateFairywing(b,dt,p) end
         local s=b.s
         b.age,b.retarget=b.age+dt,b.retarget-dt
         if b.retarget<=0 then
@@ -230,16 +335,13 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
             local r=b.radius+8*sin(b.age*4.4+b.phase)
             targetX,targetY=b.ax+sin(b.angle)*r,b.ay+cos(b.angle)*r
         else
-            -- Hummingbird-like dashes into small hover motions rather than an orbit.
-            local sway=b.name=="fairywing" and 3.5 or 9
-            targetX,targetY=b.tx+sway*sin(b.age*6+b.phase),b.ty+1.3*sway*cos(b.age*5+b.phase)
+            targetX,targetY=b.tx+9*sin(b.age*6+b.phase),b.ty+1.3*9*cos(b.age*5+b.phase)
         end
         targetX,targetY=bounds(p,targetX,targetY)
         local dx,dy=targetX-b.x,targetY-b.y
         local distance=sqrt(dx^2+dy^2)
-        local localBird=b.name=="fairywing"
-        local speed=min(b.speed,max(0,(localBird and 5.4 or 4.5)*distance))
-        local k=1-exp(-(localBird and 9 or 7)*dt)
+        local speed=min(b.speed,max(0,4.5*distance))
+        local k=1-exp(-7*dt)
         if distance>0.01 then
             b.vx=b.vx+(dx/distance*speed-b.vx)*k
             b.vy=b.vy+(dy/distance*speed-b.vy)*k
@@ -251,7 +353,7 @@ function M.new(api,c,seaLevel,hourAllowed,rng)
             local land=api.height(x,y)
             if valid(land) then b.floor=max(land,seaLevel)+s.clearance end
         end
-        local flutter=sin(b.age*(localBird and 5 or b.name=="butterfly" and 8 or 10)+b.phase)*(localBird and 4 or 7)
+        local flutter=sin(b.age*(b.name=="butterfly" and 8 or 10)+b.phase)*7
         local zz=max(b.floor,b.az+b.h+flutter)
         local z=max(b.floor,b.z+(zz-b.z)*(1-exp(-5*dt)))
         if dist2(x,y,b.x,b.y)>0.0025 then
